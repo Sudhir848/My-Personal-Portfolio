@@ -2064,6 +2064,56 @@ footer p {
     }
 }
 
+#academic-foundation .academic-degree-grid .academic-card {
+    display: flex;
+    flex-direction: column;
+}
+
+#academic-foundation .academic-degree-grid .academic-details {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    width: 100%;
+}
+
+.academic-certificate-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 20px;
+}
+
+#academic-foundation .academic-certificate-actions .academic-certificate-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 0;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 10px 18px;
+    text-align: center;
+}
+
+#academic-foundation .academic-certificate-btn .fa-file-pdf {
+    margin-right: 10px;
+    font-size: 1em;
+    flex-shrink: 0;
+}
+
+#academic-foundation .academic-certificate-btn .fa-external-link-alt {
+    margin-left: 10px;
+    font-size: 0.75em;
+    flex-shrink: 0;
+}
+
+#academic-foundation .academic-certificate-btn:focus-visible {
+    outline: 2px solid #67e8f9 !important;
+    outline-offset: 4px;
+}
+
 @media (max-width: 767.98px) {
     .modal-content {
         width: min(760px, 96vw);
