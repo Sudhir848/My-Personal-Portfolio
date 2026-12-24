@@ -2023,6 +2023,10 @@ footer p {
 .experience-letter {
     margin-top: auto;
     padding-top: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
 }
 
 #experience .experience-letter-btn {
