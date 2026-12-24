@@ -2025,25 +2025,27 @@ footer p {
     padding-top: 8px;
 }
 
-.experience-letter-btn {
+#experience .experience-letter-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 9px;
+    gap: 0;
     max-width: 100%;
     min-height: 44px;
+    padding: 10px 18px;
     text-align: center;
 }
 
-.experience-letter-btn .fa-external-link-alt {
-    font-size: 0.72em;
+#experience .experience-letter-btn .fa-file-pdf {
+    margin-right: 10px;
+    font-size: 1em;
+    flex-shrink: 0;
 }
 
-.experience-letter-meta {
-    margin: 9px 0 0;
-    color: var(--muted);
-    font-size: 0.82rem;
-    line-height: 1.5;
+#experience .experience-letter-btn .fa-external-link-alt {
+    margin-left: 10px;
+    font-size: 0.75em;
+    flex-shrink: 0;
 }
 
 #experience .experience-letter-btn:focus-visible {
