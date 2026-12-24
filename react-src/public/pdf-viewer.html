@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Document | Sudhir Gunaseelan</title>
+
+    <link rel="icon" type="image/x-icon" sizes="48x48" href="images/favicon.ico">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #202124;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        iframe {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        #fallback {
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        #fallback a {
+            color: #67e8f9;
+        }
+    </style>
+</head>
+
+<body>
+
+    <iframe id="pdf-frame" title="PDF Document" hidden></iframe>
+
+    <div id="fallback" hidden>
+        <h2>Document unavailable</h2>
+        <a href="./">Return to Portfolio</a>
+    </div>
+
+    <script>
+        const documents = {
+            "graduate-grader": {
+                file: "Experience%20Letters/Sudhir_Gunaseelan_Graduate_Grader_Experience_Letter.pdf",
+                title: "Graduate Grader Experience Letter"
+            },
+
+            "graduate-researcher": {
+                file: "Experience%20Letters/Sudhir_Gunaseelan_Research_Experience_Letter.pdf",
+                title: "Graduate Researcher Experience Letter"
+            },
+
+            "cybersecurity-resume": {
+                file: "Resume/My_Resume.pdf",
+                title: "Cybersecurity Résumé"
+            },
+
+            "software-engineering-resume": {
+                file: "Resume/SudhirGunaseelan_Resume.pdf",
+                title: "Software Engineering Résumé"
+            }
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        const documentId = params.get("doc");
+
+        const frame = document.getElementById("pdf-frame");
+
+        if (Object.prototype.hasOwnProperty.call(documents, documentId)) {
+            const selected = documents[documentId];
+
+            document.title = selected.title + " | Sudhir Gunaseelan";
+
+            frame.title = selected.title;
+            frame.src = selected.file;
+            frame.hidden = false;
+        } else {
+            frame.style.display = "none";
+            document.getElementById("fallback").hidden = false;
+        }
+    </script>
+
+</body>
+
+</html>
