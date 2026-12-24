@@ -2026,6 +2026,9 @@ footer p {
 }
 
 .experience-letter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     gap: 9px;
     max-width: 100%;
     min-height: 44px;
