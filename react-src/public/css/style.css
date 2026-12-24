@@ -2020,6 +2020,41 @@ footer p {
     outline-offset: 4px;
 }
 
+.experience-letter {
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+.experience-letter-btn {
+    gap: 9px;
+    max-width: 100%;
+    min-height: 44px;
+    text-align: center;
+}
+
+.experience-letter-btn .fa-external-link-alt {
+    font-size: 0.72em;
+}
+
+.experience-letter-meta {
+    margin: 9px 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+#experience .experience-letter-btn:focus-visible {
+    outline: 2px solid #67e8f9 !important;
+    outline-offset: 4px;
+}
+
+@media (max-width: 767.98px) {
+    .experience-letter {
+        align-self: center;
+        text-align: center;
+    }
+}
+
 @media (max-width: 767.98px) {
     .modal-content {
         width: min(760px, 96vw);
