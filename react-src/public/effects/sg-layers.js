@@ -1,4 +1,4 @@
-/* SG / Through the Layers. Decorative perspective-projected geometry; no telemetry, no network calls. */
+/* SG / Through the Layers — Phase 3. Native WebGL with the prior Canvas fallback. No telemetry or network calls. */
 (() => {
   'use strict';
   const root=document.documentElement;
@@ -33,11 +33,42 @@
   }
   // All geometry is decorative. Chamfered planes suggest depth without representing skills or security events.
   const outline=[[-1,-.66],[.64,-.66],[1,-.30],[1,.48],[.78,.66],[-.64,.66],[-1,.30],[-1,-.42]];
+  // Independent WebGL renderer. Original Canvas 2D remains the offline fallback.
+  function makeWebGL(){
+    const c=document.createElement('canvas');c.id='sg-webgl-scene';c.setAttribute('aria-hidden','true');
+    let gl;try{gl=c.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:false});}catch(e){return null;}if(!gl)return null;
+    const vertex=`attribute vec3 p;attribute vec3 n;attribute float edge;uniform vec3 rot,offset;uniform float aspect,zoom;varying vec3 N,P;varying float E;
+    vec3 spin(vec3 v){float a=rot.x,b=rot.y,d=rot.z;v=vec3(v.x,v.y*cos(a)-v.z*sin(a),v.y*sin(a)+v.z*cos(a));v=vec3(v.x*cos(b)+v.z*sin(b),v.y,-v.x*sin(b)+v.z*cos(b));return vec3(v.x*cos(d)-v.y*sin(d),v.x*sin(d)+v.y*cos(d),v.z);}
+    void main(){vec3 v=spin(p)+offset;N=spin(n);P=v;E=edge;float z=5.8-v.z;gl_Position=vec4(v.x*zoom/aspect,v.y*zoom,1.025*z-.405,z);}`;
+    const fragment=`precision mediump float;varying vec3 N,P;varying float E;uniform float time,opacity,chapter;void main(){vec3 normal=normalize(N);if(!gl_FrontFacing)normal=-normal;vec3 view=normalize(vec3(0.,0.,5.8)-P);float rim=pow(1.-abs(dot(normal,view)),2.);float light=max(0.,dot(normal,normalize(vec3(-.6,.8,1.))));float spec=pow(max(0.,dot(normal,normalize(view+normalize(vec3(-.6,.8,1.))))),24.);float sweep=pow(.5+.5*cos(P.z*3.5-P.y*1.7-time*.8+chapter),12.);vec3 graphite=vec3(.055,.075,.09);vec3 cyan=vec3(.071,.765,1.);vec3 col=graphite+cyan*(.06+light*.14+rim*.2+spec*.33+sweep*.12);col=mix(col,cyan*(.52+light*.28+sweep*.20),E*.82);gl_FragColor=vec4(col,opacity*(.40+E*.48+rim*.1));}`;
+    function compile(type,code){const s=gl.createShader(type);gl.shaderSource(s,code);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+    try{const vs=compile(gl.VERTEX_SHADER,vertex),fs=compile(gl.FRAGMENT_SHADER,fragment),program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.deleteShader(vs);gl.deleteShader(fs);gl.useProgram(program);
+      const loc={};for(const key of ['rot','offset','aspect','zoom','time','opacity','chapter'])loc[key]=gl.getUniformLocation(program,key);
+      const vertices=[];function tri(a,b,d,e){const u=b.map((v,i)=>v-a[i]),v=d.map((x,i)=>x-a[i]);let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1;n=n.map(x=>x/l);for(const p of [a,b,d])vertices.push(...p,...n,e);}
+      function quad(a,b,d,e,edge){tri(a,b,d,edge);tri(a,d,e,edge);}
+      // Chamfered, open-centered extruded frames with beveled rims; angular forms echo the SG mark.
+      const poly=[[-1,-.66],[.64,-.66],[1,-.30],[1,.48],[.78,.66],[-.64,.66],[-1,.30],[-1,-.42]];
+      const pt=(i,s,z)=>[poly[i%8][0]*s,poly[i%8][1]*s,z];
+      for(let i=0;i<8;i++){let j=i+1;for(const sign of [-1,1]){let z=sign*.065,b=sign*.10;quad(pt(i,.97,z),pt(j,.97,z),pt(j,.92,b),pt(i,.92,b),1);quad(pt(i,.92,b),pt(j,.92,b),pt(j,.70,b),pt(i,.70,b),.12);quad(pt(i,.70,b),pt(j,.70,b),pt(j,.66,z),pt(i,.66,z),.85);}quad(pt(i,.97,-.065),pt(j,.97,-.065),pt(j,.97,.065),pt(i,.97,.065),.22);quad(pt(i,.66,.065),pt(j,.66,.065),pt(j,.66,-.065),pt(i,.66,-.065),.35);}
+      const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);for(const [name,count,start] of [['p',3,0],['n',3,12],['edge',1,24]]){const a=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,count,gl.FLOAT,false,28,start);}
+      gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
+      document.body.prepend(c);canvas.style.display='none';root.dataset.sgRenderer='webgl';let lost=false;
+      c.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;c.style.display='none';canvas.style.display='block';root.dataset.sgRenderer='canvas';draw();});
+      c.addEventListener('webglcontextrestored',()=>{/* keep stable fallback until page reload */});
+      return {draw(t,ch,mx,my,heroVisible){if(lost)return false;const d=Math.min(devicePixelRatio||1,w<768?1:1.35,Math.sqrt(2200000/Math.max(1,w*h))),cw=Math.max(1,Math.round(w*d)),hh=Math.max(1,Math.round(h*d));if(c.width!==cw||c.height!==hh){c.width=cw;c.height=hh;}gl.viewport(0,0,cw,hh);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(loc.aspect,w/h);gl.uniform1f(loc.zoom,w<768?Math.min(3.0,4.4*w/h):4.6);gl.uniform1f(loc.time,t);gl.uniform1f(loc.chapter,ch);
+        const count=w<768?6:9;const later=1-heroVisible;const angle=.28+ch*.48+mx*.28+Math.sin(t*.25)*.11;const pitch=-.16+Math.sin(ch*.9)*.27+my*.2;const spread=.33+.17*Math.sin(ch*.8);const side=w<768?0:later*Math.sin(ch*.95)*1.35;const opacity=.65+heroVisible*.30;
+        for(let i=0;i<count;i++){const z=(i-(count-1)/2)*spread;const phase=i*.14+ch*.5;const x=side+z*Math.sin(angle)*.72+Math.sin(phase)*later*.24;const y=z*Math.sin(pitch)*.5+later*Math.cos(phase)*.22;gl.uniform3f(loc.rot,pitch,angle+i*.035,.06+Math.sin(ch*.68)*.24+i*.045);gl.uniform3f(loc.offset,x,y,z*Math.cos(angle)*.83+Math.sin(ch*.55)*.35);gl.uniform1f(loc.opacity,opacity*(.62+i/count*.38));gl.drawArrays(gl.TRIANGLES,0,vertices.length/7);}return true;}};
+    }catch(e){return null;}
+  }
+  const webgl=makeWebGL();if(!webgl)root.dataset.sgRenderer='canvas';
+
   function project(x,y,z,ay,ax,scale,cx,cy){const ca=Math.cos(ay),sa=Math.sin(ay),cb=Math.cos(ax),sb=Math.sin(ax);const X=x*ca+z*sa,Z=z*ca-x*sa,Y=y*cb-Z*sb,D=y*sb+Z*cb;const f=5/(5-D);return [cx+X*f*scale,cy+Y*f*scale];}
   function path(points){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();}
   const mix=(a,b,t)=>a+(b-a)*t;
-  function draw(){ctx.clearRect(0,0,w,h);const off=paused(),small=w<768,t=off?0:clock,chapter=off?0:position;
+  function draw(){const off=paused(),small=w<768,t=off?0:clock,chapter=off?0:position;
     const heroRect=hero.getBoundingClientRect(), heroVisible=Math.max(0,Math.min(1,heroRect.bottom/h));
+    if(webgl?.draw(t,chapter,off?0:mx,off?0:my,heroVisible))return;
+    ctx.clearRect(0,0,w,h);
     const scale=Math.min(w*(small?.40:.27),h*.43), cx=w*.5+(small?0:(1-heroVisible)*Math.min(w*.30,400)*Math.cos(chapter*.85)),cy=h*(small?.52:.5);
     const ay=.36+Math.sin(t*.20)*.15+mx*.13+chapter*.29,ax=-.19+Math.sin(chapter*.9)*.22+my*.10;
     const bloom=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(100,scale*1.9));bloom.addColorStop(0,'rgba(18,195,255,.095)');bloom.addColorStop(1,'rgba(18,195,255,0)');ctx.fillStyle=bloom;ctx.fillRect(0,0,w,h);

@@ -54,3 +54,9 @@ html.sg-layers body { background: radial-gradient(ellipse at 50% 0%,#1b272d 0%,#
 @media (max-width:420px){#sg-hero-label::before{display:none;}#sg-hero-label{max-width:90px;} }
 @media(prefers-reduced-motion:reduce){.sg-layers .project-image::after{transition:none;opacity:0!important;}}
 .sg-layers.sg-motion-paused .project-image::after {opacity:0!important;}
+
+/* WebGL edition: one continuous scene behind the original document. */
+#sg-webgl-scene {position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;}
+html[data-sg-renderer="webgl"] #welcome-section {background:linear-gradient(180deg,rgba(15,20,23,.13),rgba(15,20,23,.04) 42%,rgba(15,20,23,.48));}
+html[data-sg-renderer="webgl"] #welcome-section::before {background:radial-gradient(ellipse at 50% 50%,rgba(9,14,17,.58),transparent 58%);}
+html[data-sg-renderer="webgl"] main>section:not(#welcome-section) {background:linear-gradient(145deg,rgba(28,28,30,.94),rgba(17,25,29,.84));}
