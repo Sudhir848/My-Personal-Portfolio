@@ -60,3 +60,33 @@ html.sg-layers body { background: radial-gradient(ellipse at 50% 0%,#1b272d 0%,#
 html[data-sg-renderer="webgl"] #welcome-section {background:linear-gradient(180deg,rgba(15,20,23,.13),rgba(15,20,23,.04) 42%,rgba(15,20,23,.48));}
 html[data-sg-renderer="webgl"] #welcome-section::before {background:radial-gradient(ellipse at 50% 50%,rgba(9,14,17,.58),transparent 58%);}
 html[data-sg-renderer="webgl"] main>section:not(#welcome-section) {background:linear-gradient(145deg,rgba(28,28,30,.94),rgba(17,25,29,.84));}
+
+/* Phase 4 — a shared spatial backdrop, not independent section animations. */
+html.sg-layers { --sg-light-x:50%; --sg-light-y:46%; }
+.sg-layers body { background:#111619; }
+.sg-layers body::before { z-index:0;opacity:.45;mask-image:radial-gradient(ellipse at 50% 45%,black,transparent 78%); }
+.sg-layers body::after { z-index:0;inset:0;width:100%;height:100%;border-radius:0;filter:none;background:radial-gradient(ellipse at var(--sg-light-x) var(--sg-light-y),rgba(18,195,255,.075),transparent 54%); }
+.sg-layers main,.sg-layers footer { z-index:1; }
+.sg-layers main>section:not(#welcome-section),html.sg-layers[data-sg-renderer="webgl"] main>section:not(#welcome-section) {
+  background:linear-gradient(115deg,rgba(22,27,30,.84),rgba(17,24,28,.64) 54%,rgba(21,27,30,.80));
+  border-color:rgba(18,195,255,.12);
+}
+.sg-layers main>section.sg-current:not(#welcome-section) {border-color:rgba(18,195,255,.25);}
+.sg-layers main>section::before {background:radial-gradient(ellipse at 95% 0%,rgba(18,195,255,.055),transparent 54%);}
+html.sg-layers #welcome-section,html.sg-layers[data-sg-renderer="webgl"] #welcome-section {background:linear-gradient(180deg,rgba(15,20,23,.14),transparent 40%,rgba(15,20,23,.38));}
+html.sg-layers #welcome-section::before,html.sg-layers[data-sg-renderer="webgl"] #welcome-section::before {background:radial-gradient(ellipse at 50% 52%,rgba(9,14,17,.55),transparent 59%);}
+.sg-journey-dock {position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:950;display:flex;align-items:center;gap:10px;border:1px solid #36535f;border-radius:8px;padding:4px 5px 4px 12px;background:#121b20f5;box-shadow:0 5px 22px #0005;}
+.sg-journey-status {color:#b8d6e2;font:600 10px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em;white-space:nowrap;text-transform:uppercase;}
+.sg-journey-dock .sg-motion {position:static;min-height:36px;border-color:#385765;white-space:nowrap;}
+/* Reserve space at the document end so the persistent motion control never blocks footer content. */
+.sg-layers footer {margin-bottom:64px;}
+/* Hide the side rail unless actual content gutters can accommodate it. */
+.sg-chapter-nav {display:none;}
+@media(min-width:1500px){.sg-chapter-nav{display:block;}}
+@media(max-width:767px){
+ .sg-journey-dock {right:8px;bottom:max(8px,env(safe-area-inset-bottom));padding:3px;gap:0;}
+ .sg-journey-status {display:none;}
+ .sg-journey-dock .sg-motion {min-height:36px;padding:6px 9px;}
+ .sg-layers main>section:not(#welcome-section),html.sg-layers[data-sg-renderer="webgl"] main>section:not(#welcome-section){background:linear-gradient(120deg,rgba(22,27,30,.94),rgba(17,24,28,.86));}
+}
+@media(prefers-reduced-motion:reduce){.sg-journey-dock,.sg-layers main>section{transition:none;}}
