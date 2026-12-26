@@ -90,3 +90,46 @@ html.sg-layers #welcome-section::before,html.sg-layers[data-sg-renderer="webgl"]
  .sg-layers main>section:not(#welcome-section),html.sg-layers[data-sg-renderer="webgl"] main>section:not(#welcome-section){background:linear-gradient(120deg,rgba(22,27,30,.94),rgba(17,24,28,.86));}
 }
 @media(prefers-reduced-motion:reduce){.sg-journey-dock,.sg-layers main>section{transition:none;}}
+
+/* Phase 5 — logo-derived signature, quiet spatial lighting and project archive. */
+html.sg-layers[data-sg-phase="5"] body {background:#111517;}
+html.sg-layers[data-sg-phase="5"] body::after {background:radial-gradient(ellipse at var(--sg-light-x) var(--sg-light-y),rgba(18,195,255,.09),transparent 57%);}
+html.sg-layers[data-sg-phase="5"] #welcome-section::before {background:radial-gradient(ellipse at 50% 51%,rgba(9,14,17,.49),transparent 68%);}
+.sg-layers #welcome-name {text-shadow:0 3px 16px #101416,0 4px 38px #0b141c;}
+.sg-layers #welcome-jobtitle {text-shadow:0 2px 12px #101416,0 1px 4px #101416;}
+.sg-layers #projects .project-tile {background:#161d21;border:1px solid #34515b;border-radius:18px;box-shadow:0 14px 36px #0004;}
+.sg-layers #projects .project-tile[data-sg-archive-index]::before {content:attr(data-sg-archive-index);position:absolute;z-index:3;left:12px;top:12px;color:#ddf4fc;background:#10181de8;border:1px solid #426371;border-radius:5px;padding:6px 8px;font:600 10px/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em;pointer-events:none;}
+.sg-layers #projects .overlay {background:linear-gradient(180deg,transparent 20%,rgba(11,17,21,.93) 100%);}
+.sg-layers #projects .text-overlay {background:#10191ee8;border:1px solid #42616c;border-radius:10px;box-shadow:0 5px 22px #0003;}
+.sg-layers #projects .project-image::after {background:radial-gradient(circle at var(--sg-x,50%) var(--sg-y,50%),rgba(91,217,255,.16),transparent 56%);}
+.sg-layers #projects .project-tile:focus-visible .zoom-icon {opacity:1;transform:none;}
+.sg-layers #projects #projectCategory {border-color:#41616e;}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .sg-layers:not(.sg-motion-paused) #projects .project-tile:hover .project-image img {transform:translate(var(--sg-dx,0px),var(--sg-dy,0px)) scale(1.055);filter:saturate(1.04) contrast(1.03);}
+ .sg-layers:not(.sg-motion-paused) #projects .project-tile:hover {border-color:#57b8d8;box-shadow:0 20px 46px #0006,0 0 22px #12c3ff15;}
+}
+@media (hover:none),(pointer:coarse){.sg-layers #projects .zoom-icon {opacity:1;transform:none;width:34px;height:34px;top:10px;right:10px;}}
+.sg-layers.sg-motion-paused #projects .project-tile:hover,.sg-layers.sg-motion-paused #projects .project-tile:hover .project-image img {transform:none;}
+.sg-layers.sg-motion-paused #projects .project-image img,.sg-layers.sg-motion-paused #projects .project-tile {transition:none;}
+/* Move chapter status into the persistent dock on smaller screens. Avoid clipped in-hero label. */
+@media(max-width:991px){
+ #sg-hero-label {display:none;}
+ .sg-journey-dock {right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));padding:3px 4px 3px 9px;gap:7px;max-width:calc(100vw - 20px);}
+ .sg-journey-status {display:block;font-size:9px;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;}
+ .sg-journey-dock .sg-motion {font-size:10px;min-height:40px;padding:6px 9px;}
+ .sg-layers footer {margin-bottom:72px;}
+}
+@media(max-width:480px){.sg-layers #projects .project-tile {border-radius:14px;}.sg-layers #projects .text-overlay {font-size:.9rem;}.sg-layers #projects .overlay {padding:12px;}}
+@media(prefers-reduced-motion:reduce){.sg-layers #projects .project-tile,.sg-layers #projects .project-image img {transition:none!important;}.sg-layers #projects .project-tile:hover,.sg-layers #projects .project-tile:hover .project-image img {transform:none!important;}}
+
+/* Composite the fully depth-tested sculpture as a single layer to avoid translucent self-overdraw. */
+html[data-sg-phase="5"] #sg-webgl-scene {opacity:.83;}
+/* On compact screens split the dock into two corner controls, leaving the center arrow clear. */
+@media(max-width:767px){
+ .sg-journey-dock {left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));max-width:none;justify-content:space-between;gap:0;padding:0;border:0;background:transparent;box-shadow:none;pointer-events:none;}
+ .sg-journey-status {max-width:calc(50% - 29px);padding:8px 7px;border:1px solid #36535f;border-radius:6px;background:#121b20f5;}
+ .sg-journey-dock .sg-motion {pointer-events:auto;background:#172126f5;max-width:calc(50% - 29px);white-space:normal;}
+}
+.sg-layers #projects #projectsCount {color:#8bdcf5;}
+.sg-layers #projects #projectCategory {background-color:#151d22;color:#e6f4f8;}
+.sg-layers #projects .project-image img[src$=".svg"],.sg-layers #projects .project-image img[src*="cdn.jsdelivr.net/gh/devicons"],.sg-layers #projects .project-image img[src*="cdn.simpleicons.org"] {background:radial-gradient(ellipse at 50% 42%,#203741,#12191d 72%);}
