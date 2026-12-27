@@ -19,9 +19,24 @@
     <meta name="twitter:description"
         content="Cybersecurity and software engineering portfolio featuring SOC, IDS, web security, Python, React, and security-focused projects.">
     <meta name="twitter:image" content="images/portfolio.webp">
+    <!-- Hidden World startup: do not paint the original layout before the enhancement is ready.
+         The timeout fails open if the enhancement is blocked or fails to load. -->
+    <style>
+        html.hw-starting { background: #0b1923 !important; }
+        html.hw-starting body { opacity: 0 !important; pointer-events: none !important; }
+    </style>
+    <script>
+        document.documentElement.classList.add('hw-starting');
+        setTimeout(function () {
+            document.documentElement.classList.remove('hw-starting');
+        }, 3000);
+    </script>
+    <link rel="preload" href="effects/sg-layers.js?sg-ui=3.19" as="script">
+    <link rel="preload" href="effects/hidden-world/rendered/valley.webp" as="image">
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="effects/sg-layers.css?sg-ui=3.19">
     <link rel="icon" type="image/x-icon" sizes="48x48" href="images/favicon.ico">
 </head>
 
@@ -68,7 +83,7 @@
         <section id="welcome-section">
             <div id="greeting-message"></div>
             <h1 id="welcome-name" data-original-text="Hi, I'm Sudhir!"></h1>
-            <p id="welcome-jobtitle" class="jobtitle animate-slidein">Cybersecurity Analyst | SOC, IDS & Web Security
+            <p id="welcome-jobtitle" class="jobtitle animate-slidein">Cybersecurity | AppSec, Vulnerability Assessment &amp; SOC
             </p>
             <div id="down-arrow" class="down-arrow"></div>
         </section>
@@ -737,8 +752,10 @@
     <script defer src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
     <script defer src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <script type="module" src="/src/main.jsx"></script>
-    <script defer src="js/script.js"></script>
+    <script defer src="js/script.js?sg-ui=3.9"></script>
     <script defer src="js/main.js"></script>
+    <!-- Initialize after the DOM is parsed, before deferred third-party scripts. -->
+    <script src="effects/sg-layers.js?sg-ui=3.19" onerror="document.documentElement.classList.remove('hw-starting')"></script>
 </body>
 
 </html>

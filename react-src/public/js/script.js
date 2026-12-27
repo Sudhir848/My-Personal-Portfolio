@@ -21,6 +21,11 @@ document.addEventListener('DOMContentLoaded', async function () {
     function getNavbarOffset() {
         const navbar = document.getElementById('navbar');
         const navbarHeight = navbar ? Math.ceil(navbar.getBoundingClientRect().height) : 0;
+        // Hidden World: clear the fixed navbar and leave room above the chapter label.
+        if (document.documentElement.classList.contains('hw-theme')) {
+            const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hw-nav-gap')) || 36;
+            return Math.max(0, Math.ceil(navbar?.getBoundingClientRect().bottom || 0)) + gap;
+        }
         const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
         const extraGap = viewportWidth <= 420 ? 34 : viewportWidth < 768 ? 30 : 28;
         //                              phone        tablet/mobile       laptop/desktop
@@ -32,6 +37,11 @@ document.addEventListener('DOMContentLoaded', async function () {
         if (!targetElement || targetElement.id === 'welcome-section') {
             return targetElement;
         }
+
+        // The chapter label precedes the original heading in the immersive layout.
+        // In Quick view it is hidden, so continue to target the original heading.
+        const chapterLabel = targetElement.querySelector(':scope > .rf-label');
+        if (chapterLabel && chapterLabel.getClientRects().length) return chapterLabel;
 
         const sectionHeading = targetElement.matches('section')
             ? targetElement.querySelector(':scope > h2, h2')
@@ -79,7 +89,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
         const step = (now) => {
             const elapsed = now - startedAt;
-            const progress = Math.min(elapsed / duration, 1);
+            const progress = prefersReducedMotion() ? 1 : Math.min(elapsed / duration, 1);
             const eased = easeInOutCubic(progress);
 
             window.scrollTo(0, startTop + distance * eased);
@@ -88,7 +98,9 @@ document.addEventListener('DOMContentLoaded', async function () {
                 activeScrollAnimation = window.requestAnimationFrame(step);
             } else {
                 activeScrollAnimation = null;
-                window.scrollTo(0, destination);
+                // Lazy-loaded content can shift sections during a long scroll.
+                const finalTop = options.resolveTarget ? options.resolveTarget() : destination;
+                window.scrollTo(0, Math.max(0, finalTop));
                 window.setTimeout(() => document.documentElement.classList.remove('native-scroll-disabled'), 80);
             }
         };
@@ -101,13 +113,12 @@ document.addEventListener('DOMContentLoaded', async function () {
 
         syncScrollOffsetVariable();
 
-        const scrollTarget = getAnchorScrollTarget(targetElement);
-        const targetTop =
-            scrollTarget.getBoundingClientRect().top +
-            window.pageYOffset -
-            getNavbarOffset();
-
-        animateWindowScrollTo(targetTop, options);
+        const resolveTarget = () => {
+            const scrollTarget = getAnchorScrollTarget(targetElement);
+            return scrollTarget.getBoundingClientRect().top + window.pageYOffset - getNavbarOffset();
+        };
+        animateWindowScrollTo(resolveTarget(), document.documentElement.classList.contains('hw-theme')
+            ? { ...options, resolveTarget } : options);
 
         const welcomeSection = document.getElementById('welcome-section');
         if (welcomeSection) {
@@ -543,7 +554,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                         setTimeout(() => {
                             item.classList.remove('hidden');
                             item.classList.add('animate-fadein');
-                        }, index * 1000);
+                        }, prefersReducedMotion() ? 0 : index * 1000);
                     });
                     observer.unobserve(entry.target);
                 }
@@ -566,7 +577,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                         setTimeout(() => {
                             skill.classList.remove('hidden');
                             skill.classList.add('animate-fadein');
-                        }, index * 100);
+                        }, prefersReducedMotion() ? 0 : index * 100);
                     });
                     observer.unobserve(entry.target);
                 }
@@ -595,7 +606,7 @@ document.addEventListener('DOMContentLoaded', async function () {
                     setTimeout(() => {
                         item.classList.remove('hidden');
                         item.classList.add('animate-fadein');
-                    }, index * 160);
+                    }, prefersReducedMotion() ? 0 : index * 160);
 
                     observer.unobserve(item);
                 }
@@ -613,7 +624,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             setTimeout(() => {
                 tile.classList.remove('hidden');
                 tile.classList.add('animate-fadein');
-            }, index * 180);
+            }, prefersReducedMotion() ? 0 : index * 180);
         });
     }
 
@@ -694,7 +705,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     function prefersReducedMotion() {
-        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        return document.documentElement.classList.contains('sg-motion-paused') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
 
     function ensureTypewriterMarkup(el) {
@@ -741,6 +752,22 @@ document.addEventListener('DOMContentLoaded', async function () {
             welcomeTypewriterTimeouts.push(t);
         }
     }
+
+    // If motion is paused mid-typing, finish the greeting instead of leaving partial text.
+    function settleMotion() {
+        if (!prefersReducedMotion()) return;
+        clearWelcomeTypewriterTimers();
+        const name = document.getElementById('welcome-name');
+        if (name) {
+            const text = getOriginalText(name);
+            ensureTypewriterMarkup(name);
+            name.querySelector('.tw-text').textContent = text;
+            name.querySelector('.tw-cursor').style.display = 'inline-block';
+        }
+        document.querySelectorAll('.about-item.hidden,.skill-item.hidden,.experience-item.hidden,.project-tile.hidden').forEach(item => item.classList.remove('hidden'));
+    }
+    document.addEventListener('sg:motionchange', settleMotion);
+    settleMotion();
 
     function getOriginalText(el) {
         if (el.dataset.originalText) return el.dataset.originalText;
